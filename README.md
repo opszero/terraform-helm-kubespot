@@ -114,6 +114,9 @@ terraform destroy -auto-approve
 | <a name="input_loki_allowed_apps"></a> [loki\_allowed\_apps](#input\_loki\_allowed\_apps) | Allowed Kubernetes apps for Loki log collection | `list(string)` | `[]` | no |
 | <a name="input_loki_version"></a> [loki\_version](#input\_loki\_version) | The version of the Loki Helm chart to be deployed, used for log aggregation and analysis. | `string` | `"6.25.0"` | no |
 | <a name="input_loki_yml_file"></a> [loki\_yml\_file](#input\_loki\_yml\_file) | Path to custom Loki YAML file | `string` | `null` | no |
+| <a name="input_nginx_inc_enable"></a> [nginx\_inc\_enable](#input\_nginx\_inc\_enable) | Install F5 NGINX Ingress Controller (replacement for archived ingress-nginx) | `bool` | `false` | no |
+| <a name="input_nginx_inc_version"></a> [nginx\_inc\_version](#input\_nginx\_inc\_version) | Helm chart version of F5 NGINX Ingress Controller | `string` | `"2.9.0"` | no |
+| <a name="input_nginx_inc_yml_file"></a> [nginx\_inc\_yml\_file](#input\_nginx\_inc\_yml\_file) | Optional custom values file for F5 NGINX Ingress Controller | `string` | `null` | no |
 | <a name="input_nginx_max_replicas"></a> [nginx\_max\_replicas](#input\_nginx\_max\_replicas) | Maximum number of Nginx Replicas | `number` | `11` | no |
 | <a name="input_nginx_min_replicas"></a> [nginx\_min\_replicas](#input\_nginx\_min\_replicas) | Minimum number of Nginx Replicas | `number` | `2` | no |
 | <a name="input_nginx_name"></a> [nginx\_name](#input\_nginx\_name) | Release name for the installed helm chart | `string` | `"nginx"` | no |
@@ -142,10 +145,12 @@ terraform destroy -auto-approve
 | [helm_release.kubecost](https://registry.terraform.io/providers/hashicorp/helm/latest/docs/resources/release) | resource |
 | [helm_release.loki](https://registry.terraform.io/providers/hashicorp/helm/latest/docs/resources/release) | resource |
 | [helm_release.nginx](https://registry.terraform.io/providers/hashicorp/helm/latest/docs/resources/release) | resource |
+| [helm_release.nginx_inc](https://registry.terraform.io/providers/hashicorp/helm/latest/docs/resources/release) | resource |
 | [helm_release.opentelemetry_collector](https://registry.terraform.io/providers/hashicorp/helm/latest/docs/resources/release) | resource |
 | [helm_release.prometheus](https://registry.terraform.io/providers/hashicorp/helm/latest/docs/resources/release) | resource |
 | [helm_release.promtail](https://registry.terraform.io/providers/hashicorp/helm/latest/docs/resources/release) | resource |
 | [null_resource.cert-manager-cluster-issuer](https://registry.terraform.io/providers/hashicorp/null/latest/docs/resources/resource) | resource |
+| [null_resource.cert-manager-cluster-issuer-nginx-inc](https://registry.terraform.io/providers/hashicorp/null/latest/docs/resources/resource) | resource |
 | [random_password.grafana_admin_password](https://registry.terraform.io/providers/hashicorp/random/latest/docs/resources/password) | resource |
 ## Outputs
 
