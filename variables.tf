@@ -248,7 +248,7 @@ variable "datadog_version" {
 
 variable "grafana_version" {
   description = "The version of the Grafana Helm chart to be deployed, used for data visualization and monitoring dashboards."
-  default     = "8.8.5"
+  default     = "14.7.0"
 }
 
 variable "keda_version" {
