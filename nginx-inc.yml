@@ -1,0 +1,49 @@
+# F5 NGINX Ingress Controller (oci://ghcr.io/nginx/charts/nginx-ingress)
+# Mirrors the settings in nginx.yml (ingress-nginx), translated to this chart's keys.
+controller:
+  ingressClass:
+    name: nginx-inc
+    create: true
+    setAsDefaultIngress: false
+
+  replicaCount: 2
+
+  # ingress-nginx: allowSnippetAnnotations: true / annotations-risk-level: Critical
+  # Allows nginx.org/*-snippets annotations; also required for http-snippets below.
+  enableSnippets: true
+
+  config:
+    entries:
+      # ingress-nginx: use-http2: "false" (CVE mitigation from #77)
+      http2: "false"
+      # ingress-nginx: enable-underscores-in-headers: "true" (no native key here)
+      http-snippets: |
+        underscores_in_headers on;
+      # ingress-nginx: use-forwarded-headers: "true"
+      use-forwarded-headers: "true"
+      # ingress-nginx: keep-alive-requests: 10000
+      keepalive-requests: "10000"
+      # ingress-nginx keeps upstream connections alive by default (320);
+      # this chart defaults to 0 (off). upstream-keepalive-timeout has no equivalent.
+      keepalive: "320"
+      # ingress-nginx: proxy-body-size: "2048m"
+      client-max-body-size: "2048m"
+
+  service:
+    type: LoadBalancer
+    annotations:
+      service.beta.kubernetes.io/aws-load-balancer-ssl-ports: "https"
+      service.beta.kubernetes.io/aws-load-balancer-connection-idle-timeout: "3600"
+      service.beta.kubernetes.io/aws-load-balancer-type: nlb
+
+  # ingress-nginx uses KEDA here. This chart has no KEDA integration, and its
+  # metric names differ, so autoscaling stays off until a ScaledObject is added.
+  autoscaling:
+    enabled: false
+
+# ingress-nginx: stats/metrics enabled + prometheus.io/scrape annotation.
+# The chart adds prometheus.io/scrape|port|scheme pod annotations automatically.
+prometheus:
+  create: true
+  service:
+    create: true
