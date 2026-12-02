@@ -12,7 +12,7 @@ resource "helm_release" "grafana" {
   name             = "grafana"
   namespace        = "grafana"
   create_namespace = true
-  repository       = "https://grafana.github.io/helm-charts"
+  repository       = "https://grafana-community.github.io/helm-charts"
   version          = var.grafana_version
   values = [
     templatefile("${path.module}/grafana.yml", {
