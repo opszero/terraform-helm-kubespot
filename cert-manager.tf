@@ -75,3 +75,42 @@ resource "null_resource" "cert-manager-cluster-issuer" {
     helm_release.cert-manager
   ]
 }
+
+# Second ClusterIssuer whose HTTP-01 solver routes through the F5 NGINX Ingress
+# Controller. Use `cert-manager.io/cluster-issuer: letsencrypt-nginx-inc` on
+# Ingresses with `ingressClassName: nginx-inc`.
+locals {
+  cert_manager_cluster_issuer_nginx_inc = <<EOF
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-nginx-inc
+spec:
+  acme:
+    email: "${var.cert_manager_email}"
+    server: https://acme-v02.api.letsencrypt.org/directory
+    privateKeySecretRef:
+      name: letsencrypt-nginx-inc-issuer-account-key
+    solvers:
+    - http01:
+        ingress:
+          ingressClassName: nginx-inc
+EOF
+}
+
+resource "null_resource" "cert-manager-cluster-issuer-nginx-inc" {
+  count = var.cert_manager_enable && var.nginx_inc_enable && var.cert_manager_email != null ? 1 : 0
+
+  triggers = {
+    manifest_sha1 = sha1(local.cert_manager_cluster_issuer_nginx_inc)
+  }
+
+  provisioner "local-exec" {
+    command = "kubectl apply -f -<<EOF\n${local.cert_manager_cluster_issuer_nginx_inc}\nEOF"
+  }
+
+  depends_on = [
+    helm_release.cert-manager,
+    helm_release.nginx_inc,
+  ]
+}
