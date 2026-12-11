@@ -35,6 +35,17 @@ resource "helm_release" "cert-manager" {
 }
 
 locals {
+  # kubectl flags for the ClusterIssuer local-exec below. Without them kubectl uses whatever
+  # context is current on the machine running terraform, which may be a different cluster.
+  kubectl_flags = join(" ", compact([
+    var.kubeconfig_path != null ? "--kubeconfig=${var.kubeconfig_path}" : "",
+    var.kube_context != null ? "--context=${var.kube_context}" : "",
+  ]))
+
+  # Once ingress-nginx is turned off, the default `letsencrypt` issuer must solve HTTP-01
+  # through the F5 controller instead, or certificates using it stop renewing.
+  cert_manager_http01_solver = !var.ingress_nginx_enable && var.nginx_inc_enable ? "ingressClassName: nginx-inc" : "class: nginx"
+
   cert_manager_cluster_issuer = var.cert_manager_enable && var.cert_manager_email != null ? trimspace(<<EOF
 apiVersion: cert-manager.io/v1
 kind: ClusterIssuer
@@ -54,7 +65,7 @@ spec:
     solvers:
     - http01:
         ingress:
-          class: nginx
+          ${local.cert_manager_http01_solver}
 EOF
   ) : ""
 }
@@ -68,7 +79,7 @@ resource "null_resource" "cert-manager-cluster-issuer" {
   }
 
   provisioner "local-exec" {
-    command = "kubectl apply -f -<<EOF\n${local.cert_manager_cluster_issuer}\nEOF"
+    command = "kubectl ${local.kubectl_flags} apply -f -<<EOF\n${local.cert_manager_cluster_issuer}\nEOF"
   }
 
   depends_on = [
@@ -106,7 +117,7 @@ resource "null_resource" "cert-manager-cluster-issuer-nginx-inc" {
   }
 
   provisioner "local-exec" {
-    command = "kubectl apply -f -<<EOF\n${local.cert_manager_cluster_issuer_nginx_inc}\nEOF"
+    command = "kubectl ${local.kubectl_flags} apply -f -<<EOF\n${local.cert_manager_cluster_issuer_nginx_inc}\nEOF"
   }
 
   depends_on = [
