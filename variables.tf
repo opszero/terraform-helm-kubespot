@@ -9,7 +9,8 @@ variable "nginx_name" {
 }
 
 variable "ingress_nginx_enable" {
-  default     = "true"
+  type        = bool
+  default     = true
   description = "Enable or disable the installation of the ingress-nginx Helm chart"
 }
 
@@ -300,11 +301,30 @@ variable "nginx_inc_enable" {
 
 variable "nginx_inc_version" {
   description = "Helm chart version of F5 NGINX Ingress Controller"
+  type        = string
   default     = "2.9.0"
 }
 
 variable "nginx_inc_yml_file" {
   description = "Optional custom values file for F5 NGINX Ingress Controller"
+  type        = string
+  default     = null
+}
+
+variable "nginx_inc_service_annotations" {
+  description = "Annotations for the F5 NGINX Ingress Controller LoadBalancer service (cloud-specific, e.g. AWS NLB settings or Azure load balancer options)"
+  type        = map(string)
+  default     = {}
+}
+
+variable "kubeconfig_path" {
+  description = "Kubeconfig used by the kubectl local-exec steps (cert-manager ClusterIssuers). Set it to the same file your kubernetes/helm providers use; when null, kubectl uses its default config and current context."
+  type        = string
+  default     = null
+}
+
+variable "kube_context" {
+  description = "kubectl context for the local-exec steps (cert-manager ClusterIssuers). When null, the kubeconfig's current context is used."
   type        = string
   default     = null
 }

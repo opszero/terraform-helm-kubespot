@@ -8,17 +8,17 @@ controller:
 
   replicaCount: 2
 
-  # ingress-nginx: allowSnippetAnnotations: true / annotations-risk-level: Critical
-  # Allows nginx.org/*-snippets annotations; also required for http-snippets below.
-  enableSnippets: true
+  # Snippets stay OFF (the chart default). With them on, anyone who can create an Ingress can
+  # inject raw NGINX config (nginx.org/*-snippets) -- the class of issue behind the
+  # ingress-nginx CVEs. Turn them on in your own nginx_inc_yml_file only if an app needs it.
+  # ingress-nginx's enable-underscores-in-headers needs a snippet here
+  # (http-snippets: "underscores_in_headers on;"), so it is not carried over by default.
+  enableSnippets: false
 
   config:
     entries:
       # ingress-nginx: use-http2: "false" (CVE mitigation from #77)
       http2: "false"
-      # ingress-nginx: enable-underscores-in-headers: "true" (no native key here)
-      http-snippets: |
-        underscores_in_headers on;
       # ingress-nginx: use-forwarded-headers: "true"
       use-forwarded-headers: "true"
       # ingress-nginx: keep-alive-requests: 10000
@@ -29,12 +29,26 @@ controller:
       # ingress-nginx: proxy-body-size: "2048m"
       client-max-body-size: "2048m"
 
+  # Keep ingress up through node drains/upgrades: never evict below one ready pod, and
+  # spread the replicas across nodes (ScheduleAnyway, so single-node clusters still schedule).
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 1
+
+  topologySpreadConstraints:
+    - maxSkew: 1
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: ScheduleAnyway
+      labelSelector:
+        matchLabels:
+          app.kubernetes.io/instance: nginx-inc
+          app.kubernetes.io/name: nginx-ingress
+
   service:
     type: LoadBalancer
-    annotations:
-      service.beta.kubernetes.io/aws-load-balancer-ssl-ports: "https"
-      service.beta.kubernetes.io/aws-load-balancer-connection-idle-timeout: "3600"
-      service.beta.kubernetes.io/aws-load-balancer-type: nlb
+    # Chart default; keeps the client source IP. Cloud-specific load balancer annotations
+    # go in var.nginx_inc_service_annotations.
+    externalTrafficPolicy: Local
 
   # ingress-nginx uses KEDA here. This chart has no KEDA integration, and its
   # metric names differ, so autoscaling stays off until a ScaledObject is added.
