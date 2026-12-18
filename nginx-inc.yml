@@ -8,12 +8,9 @@ controller:
 
   replicaCount: 2
 
-  # Snippets stay OFF (the chart default). With them on, anyone who can create an Ingress can
-  # inject raw NGINX config (nginx.org/*-snippets) -- the class of issue behind the
-  # ingress-nginx CVEs. Turn them on in your own nginx_inc_yml_file only if an app needs it.
-  # ingress-nginx's enable-underscores-in-headers needs a snippet here
-  # (http-snippets: "underscores_in_headers on;"), so it is not carried over by default.
-  enableSnippets: false
+  # Snippets ON so Ingresses can use nginx.org/server-snippets (and location-snippets).
+  # Note: anyone who can create an Ingress can inject raw NGINX config this way.
+  enableSnippets: true
 
   config:
     entries:
